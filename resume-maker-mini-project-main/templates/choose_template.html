@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Resume Template</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .template-preview {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1rem;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            margin-bottom: 2rem;
+            min-height: 400px;
+        }
+        .template-label {
+            font-weight: 600;
+            color: #0d6efd;
+            margin-bottom: 0.5rem;
+        }
+        .selected-template {
+            border: 2px solid #0d6efd !important;
+            box-shadow: 0 0 0 2px #0d6efd33;
+        }
+    </style>
+</head>
+<body>
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="/resume-form" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Form
+        </a>
+        <h2 class="mb-0">Choose Your Resume Template</h2>
+        <div></div>
+    </div>
+    <form method="POST" action="/set-template">
+        <div class="row">
+            {% for key, template_file in templates.items() %}
+            <div class="col-md-6">
+                <div class="template-preview {% if session.selected_template == key %}selected-template{% endif %}">
+                    <div class="template-label">Template {{ loop.index }}</div>
+                    <iframe src="/preview-template?template={{ key }}" style="width:100%;height:350px;border:0;"></iframe>
+                    <div class="text-center mt-2">
+                        <button name="template" value="{{ key }}" class="btn btn-outline-primary" type="submit">Select Template {{ loop.index }}</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </form>
+    <div class="text-center mt-4">
+        <a href="/resume-form" class="btn btn-outline-primary me-2">Back to Form</a>
+        <a href="/preview-resume" class="btn btn-secondary">View Preview</a>
+    </div>
+</div>
+</body>
+</html> 

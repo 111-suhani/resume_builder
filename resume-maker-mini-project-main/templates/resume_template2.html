@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ resume.full_name }} - Resume</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .resume-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 3rem;
+            margin: 2rem auto;
+            max-width: 800px;
+        }
+        .header-section {
+            text-align: center;
+            border-bottom: 3px solid #6c757d;
+            padding-bottom: 2rem;
+            margin-bottom: 2rem;
+        }
+        .name-title {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+        .contact-info {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        .contact-info span {
+            margin: 0 1rem;
+        }
+        .section {
+            margin-bottom: 2rem;
+        }
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #6366f1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .item {
+            margin-bottom: 1.5rem;
+            padding-left: 1rem;
+            border-left: 3px solid #e9ecef;
+        }
+        .item-title {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+        .item-subtitle {
+            color: #6c757d;
+            font-style: italic;
+        }
+        .item-date {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .skill-tag {
+            background: #e9ecef;
+            color: #495057;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        @media print {
+            body {
+                background: #fff !important;
+            }
+            .resume-container {
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 1rem !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="resume-container">
+    <div class="header-section">
+        <div class="name-title">{{ resume.full_name }}</div>
+        <div class="contact-info">
+            <span><i class="bi bi-envelope"></i> {{ resume.email }}</span>
+            <span><i class="bi bi-telephone"></i> {{ resume.phone }}</span>
+            {% if resume.linkedin %}<span><i class="bi bi-linkedin"></i> {{ resume.linkedin }}</span>{% endif %}
+            {% if resume.github %}<span><i class="bi bi-github"></i> {{ resume.github }}</span>{% endif %}
+        </div>
+    </div>
+
+    {% if resume.objective %}
+    <div class="section">
+        <div class="section-title">Professional Summary</div>
+        <p style="line-height: 1.6; color: #495057;">{{ resume.objective }}</p>
+    </div>
+    {% endif %}
+
+    {% if resume.skills %}
+    <div class="section">
+        <div class="section-title">Skills</div>
+        <div class="skills-list">
+            {% for skill in resume.skills.split(',') %}
+            <span class="skill-tag">{{ skill.strip() }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if resume.work_experience %}
+    <div class="section">
+        <div class="section-title">Professional Experience</div>
+        {% for work in resume.work_experience %}
+        <div class="item">
+            <div class="item-title">{{ work.role }}</div>
+            <div class="item-subtitle">{{ work.company }}</div>
+            <div class="item-date">{{ work.duration }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if resume.education %}
+    <div class="section">
+        <div class="section-title">Education</div>
+        {% for edu in resume.education %}
+        <div class="item">
+            <div class="item-title">{{ edu.degree }}</div>
+            <div class="item-subtitle">{{ edu.college }}</div>
+            <div class="item-date">{{ edu.year }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if resume.projects %}
+    <div class="section">
+        <div class="section-title">Projects</div>
+        {% for proj in resume.projects %}
+        <div class="item">
+            <div class="item-title">{{ proj.name }}</div>
+            <div style="color: #495057; margin-top: 0.5rem;">{{ proj.desc }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if resume.certifications %}
+    <div class="section">
+        <div class="section-title">Certifications</div>
+        <p style="color: #495057; line-height: 1.6;">{{ resume.certifications }}</p>
+    </div>
+    {% endif %}
+
+    {% if resume.hobbies %}
+    <div class="section">
+        <div class="section-title">Interests</div>
+        <p style="color: #495057; line-height: 1.6;">{{ resume.hobbies }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="text-center no-print">
+    <a href="/download" class="btn btn-success mt-3 me-2">Download as PDF</a>
+    <button class="btn btn-primary mt-3 me-2" onclick="window.print()">Print or Save as PDF</button>
+    <a href="/resume-form" class="btn btn-outline-primary mt-3 me-2">Edit Resume</a>
+    <a href="/templates" class="btn btn-outline-secondary mt-3">Choose Template</a>
+</div>
+
+<!-- Bootstrap Icons CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</body>
+</html> 

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ resume.full_name }} - Resume</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .resume-section {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        .resume-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 3px solid var(--primary-color, #2563eb);
+        }
+        .profile-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary-color, #2563eb);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+        }
+        .profile-photo-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color, #2563eb), var(--secondary-color, #7c3aed));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            border: 4px solid var(--primary-color, #2563eb);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+        }
+        .resume-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color, #2563eb);
+            margin-bottom: 0.5rem;
+        }
+        .resume-subtitle {
+            font-size: 1.2rem;
+            color: var(--gray-color, #6b7280);
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+        .resume-contact {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--dark-color, #1f2937);
+            font-size: 0.95rem;
+        }
+        .contact-item i {
+            color: var(--primary-color, #2563eb);
+            width: 16px;
+        }
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-color, #2563eb);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-left: 4px solid var(--primary-color, #2563eb);
+            padding-left: 1rem;
+        }
+        .resume-list {
+            margin-bottom: 1rem;
+            padding-left: 0;
+        }
+        .resume-list li {
+            margin-bottom: 0.75rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        .resume-list li::before {
+            content: "•";
+            color: var(--primary-color, #2563eb);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .skill-tag {
+            background: linear-gradient(135deg, var(--primary-color, #2563eb), var(--secondary-color, #7c3aed));
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .experience-item {
+            border-left: 3px solid var(--primary-color, #2563eb);
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        .experience-item::before {
+            content: "";
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 9px;
+            height: 9px;
+            background: var(--primary-color, #2563eb);
+            border-radius: 50%;
+        }
+        .experience-title {
+            font-weight: 600;
+            color: var(--dark-color, #1f2937);
+            margin-bottom: 0.25rem;
+        }
+        .experience-company {
+            color: var(--primary-color, #2563eb);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        .experience-duration {
+            color: var(--gray-color, #6b7280);
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+        @media (max-width: 768px) {
+            .resume-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            .profile-photo, .profile-photo-placeholder {
+                width: 100px;
+                height: 100px;
+            }
+            .resume-title {
+                font-size: 2rem;
+            }
+            .resume-contact {
+                justify-content: center;
+            }
+        }
+        @media print {
+            body {
+                background: #fff !important;
+            }
+            .resume-section {
+                box-shadow: none !important;
+                margin-bottom: 0.5rem;
+                padding: 1rem;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .profile-photo, .profile-photo-placeholder {
+                border-width: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container my-5">
+    <div class="resume-section">
+        <div class="resume-header">
+            {% if resume.photo %}
+            <img src="{{ resume.photo }}" alt="Profile Photo" class="profile-photo">
+            {% else %}
+            <div class="profile-photo-placeholder">
+                <i class="bi bi-person"></i>
+            </div>
+            {% endif %}
+            <div class="flex-grow-1">
+                <div class="resume-title">{{ resume.full_name }}</div>
+                {% if resume.objective %}
+                <div class="resume-subtitle">{{ resume.objective[:100] }}{% if resume.objective|length > 100 %}...{% endif %}</div>
+                {% endif %}
+                <div class="resume-contact">
+                    <span class="contact-item">
+                        <i class="bi bi-envelope"></i>
+                        {{ resume.email }}
+                    </span>
+                    <span class="contact-item">
+                        <i class="bi bi-telephone"></i>
+                        {{ resume.phone }}
+                    </span>
+                    {% if resume.linkedin %}
+                    <span class="contact-item">
+                        <i class="bi bi-linkedin"></i>
+                        {{ resume.linkedin }}
+                    </span>
+                    {% endif %}
+                    {% if resume.github %}
+                    <span class="contact-item">
+                        <i class="bi bi-github"></i>
+                        {{ resume.github }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if resume.skills %}
+        <div class="mb-4">
+            <div class="section-title">Skills</div>
+            <div class="skill-tags">
+                {% for skill in resume.skills.split(',') %}
+                <span class="skill-tag">{{ skill.strip() }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if resume.work_experience %}
+        <div class="mb-4">
+            <div class="section-title">Work Experience</div>
+            {% for work in resume.work_experience %}
+            <div class="experience-item">
+                <div class="experience-title">{{ work.role }}</div>
+                <div class="experience-company">{{ work.company }}</div>
+                <div class="experience-duration">{{ work.duration }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if resume.education %}
+        <div class="mb-4">
+            <div class="section-title">Education</div>
+            <ul class="resume-list">
+                {% for edu in resume.education %}
+                <li>
+                    <strong>{{ edu.degree }}</strong>, {{ edu.college }} 
+                    <span class="text-muted">({{ edu.year }})</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if resume.projects %}
+        <div class="mb-4">
+            <div class="section-title">Projects</div>
+            <ul class="resume-list">
+                {% for proj in resume.projects %}
+                <li>
+                    <strong>{{ proj.name }}</strong>: {{ proj.desc }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if resume.certifications %}
+        <div class="mb-4">
+            <div class="section-title">Certifications</div>
+            <div>{{ resume.certifications }}</div>
+        </div>
+        {% endif %}
+
+        {% if resume.hobbies %}
+        <div class="mb-4">
+            <div class="section-title">Hobbies</div>
+            <div>{{ resume.hobbies }}</div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="text-center no-print">
+        <a href="/download" class="btn btn-success mt-3 me-2">Download as PDF</a>
+        <button class="btn btn-primary mt-3 me-2" onclick="window.print()">Print or Save as PDF</button>
+        <a href="/resume-form" class="btn btn-outline-primary mt-3 me-2">Edit Resume</a>
+        <a href="/templates" class="btn btn-outline-secondary mt-3">Choose Template</a>
+    </div>
+</div>
+</body>
+</html> 

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Your Resume</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <style>
+        .preview-iframe {
+            width: 100%;
+            min-height: 800px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fff;
+        }
+        @media (max-width: 991px) {
+            .preview-iframe { min-height: 400px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">Resume Builder</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/resume-form">Create Resume</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/templates">Templates</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container my-5">
+        <h2 class="mb-4 text-center">Resume Builder Form</h2>
+        <form id="resumeForm">
+            <div class="row mb-3">
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" name="full_name" required>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" required>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">Phone</label>
+                    <input type="text" class="form-control" name="phone" required>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">LinkedIn</label>
+                    <input type="text" class="form-control" name="linkedin">
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">GitHub</label>
+                    <input type="text" class="form-control" name="github">
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">Profile Photo URL (Optional)</label>
+                    <input type="url" class="form-control" name="photo" placeholder="https://example.com/photo.jpg">
+                    <small class="text-muted">Enter a URL to your profile photo. For best results, use a square image.</small>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">Upload Profile Photo (Optional)</label>
+                    <input type="file" class="form-control" name="photo_file" accept="image/*" onchange="previewPhoto(this)">
+                    <small class="text-muted">Upload a photo from your device. Supported formats: JPG, PNG, GIF</small>
+                    <div id="photoPreview" class="mt-2" style="display: none;">
+                        <img id="previewImage" src="" alt="Preview" style="max-width: 100px; max-height: 100px; border-radius: 50%; border: 2px solid #2563eb;">
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Objective</label>
+                <textarea class="form-control" name="objective" rows="2"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Skills</label>
+                <textarea class="form-control" name="skills" rows="2" placeholder="E.g. Python, JavaScript, SQL, ..."></textarea>
+            </div>
+            <hr>
+            <h4>Education</h4>
+            <div id="education-section"></div>
+            <button type="button" class="btn btn-outline-primary mb-3" onclick="addEducation()">Add Education</button>
+            <hr>
+            <h4>Projects</h4>
+            <div id="projects-section"></div>
+            <button type="button" class="btn btn-outline-primary mb-3" onclick="addProject()">Add Project</button>
+            <hr>
+            <h4>Work Experience</h4>
+            <div id="work-section"></div>
+            <button type="button" class="btn btn-outline-primary mb-3" onclick="addWork()">Add Work Experience</button>
+            <hr>
+            <div class="mb-3">
+                <label class="form-label">Certifications</label>
+                <textarea class="form-control" name="certifications" rows="2"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Hobbies</label>
+                <textarea class="form-control" name="hobbies" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success btn-lg">Generate Resume</button>
+        </form>
+        <div id="resumeResult" class="mt-5"></div>
+    </div>
+    
+    <!-- Live Preview Section -->
+    <div class="mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>Live Preview</h3>
+            <a href="/templates" class="btn btn-outline-primary">Choose Template</a>
+        </div>
+        <div class="preview-container">
+            <iframe id="previewFrame" class="preview-iframe" title="Resume Preview"></iframe>
+        </div>
+    </div>
+    </div>
+    <script>
+        function addEducation() {
+            const section = document.getElementById('education-section');
+            section.insertAdjacentHTML('beforeend', `
+                <div class="card card-body mb-2">
+                    <div class="row">
+                        <div class="col-md-4 mb-2"><input type="text" class="form-control" name="edu_college" placeholder="College" required></div>
+                        <div class="col-md-4 mb-2"><input type="text" class="form-control" name="edu_degree" placeholder="Degree" required></div>
+                        <div class="col-md-3 mb-2"><input type="text" class="form-control" name="edu_year" placeholder="Year" required></div>
+                        <div class="col-md-1 mb-2"><button type="button" class="btn btn-danger" onclick="this.closest('.card').remove()">Remove</button></div>
+                    </div>
+                </div>
+            `);
+        }
+        function addProject() {
+            const section = document.getElementById('projects-section');
+            section.insertAdjacentHTML('beforeend', `
+                <div class="card card-body mb-2">
+                    <div class="row">
+                        <div class="col-md-5 mb-2"><input type="text" class="form-control" name="proj_name" placeholder="Project Name" required></div>
+                        <div class="col-md-6 mb-2"><input type="text" class="form-control" name="proj_desc" placeholder="Description" required></div>
+                        <div class="col-md-1 mb-2"><button type="button" class="btn btn-danger" onclick="this.closest('.card').remove()">Remove</button></div>
+                    </div>
+                </div>
+            `);
+        }
+        function addWork() {
+            const section = document.getElementById('work-section');
+            section.insertAdjacentHTML('beforeend', `
+                <div class="card card-body mb-2">
+                    <div class="row">
+                        <div class="col-md-4 mb-2"><input type="text" class="form-control" name="work_company" placeholder="Company" required></div>
+                        <div class="col-md-4 mb-2"><input type="text" class="form-control" name="work_role" placeholder="Role" required></div>
+                        <div class="col-md-3 mb-2"><input type="text" class="form-control" name="work_duration" placeholder="Duration" required></div>
+                        <div class="col-md-1 mb-2"><button type="button" class="btn btn-danger" onclick="this.closest('.card').remove()">Remove</button></div>
+                    </div>
+                </div>
+            `);
+        }
+        function previewPhoto(input) {
+            const preview = document.getElementById('photoPreview');
+            const previewImage = document.getElementById('previewImage');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        function getFormData() {
+            const form = document.getElementById('resumeForm');
+            const photoFile = form.photo_file.files[0];
+            let photoData = form.photo.value; // URL
+            
+            // If file is uploaded, convert to base64
+            if (photoFile) {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        resolve({
+                            full_name: form.full_name.value,
+                            email: form.email.value,
+                            phone: form.phone.value,
+                            linkedin: form.linkedin.value,
+                            github: form.github.value,
+                            photo: e.target.result, // Base64 data URL
+                            objective: form.objective.value,
+                            skills: form.skills.value,
+                            certifications: form.certifications.value,
+                            hobbies: form.hobbies.value,
+                            education: Array.from(document.querySelectorAll('#education-section .card')).map(card => ({
+                                college: card.querySelector('[name=edu_college]').value,
+                                degree: card.querySelector('[name=edu_degree]').value,
+                                year: card.querySelector('[name=edu_year]').value
+                            })),
+                            projects: Array.from(document.querySelectorAll('#projects-section .card')).map(card => ({
+                                name: card.querySelector('[name=proj_name]').value,
+                                desc: card.querySelector('[name=proj_desc]').value
+                            })),
+                            work_experience: Array.from(document.querySelectorAll('#work-section .card')).map(card => ({
+                                company: card.querySelector('[name=work_company]').value,
+                                role: card.querySelector('[name=work_role]').value,
+                                duration: card.querySelector('[name=work_duration]').value
+                            }))
+                        });
+                    };
+                    reader.readAsDataURL(photoFile);
+                });
+            } else {
+                // Return URL or empty string
+                return {
+                    full_name: form.full_name.value,
+                    email: form.email.value,
+                    phone: form.phone.value,
+                    linkedin: form.linkedin.value,
+                    github: form.github.value,
+                    photo: photoData,
+                    objective: form.objective.value,
+                    skills: form.skills.value,
+                    certifications: form.certifications.value,
+                    hobbies: form.hobbies.value,
+                education: Array.from(document.querySelectorAll('#education-section .card')).map(card => ({
+                    college: card.querySelector('[name=edu_college]').value,
+                    degree: card.querySelector('[name=edu_degree]').value,
+                    year: card.querySelector('[name=edu_year]').value
+                })),
+                projects: Array.from(document.querySelectorAll('#projects-section .card')).map(card => ({
+                    name: card.querySelector('[name=proj_name]').value,
+                    desc: card.querySelector('[name=proj_desc]').value
+                })),
+                work_experience: Array.from(document.querySelectorAll('#work-section .card')).map(card => ({
+                    company: card.querySelector('[name=work_company]').value,
+                    role: card.querySelector('[name=work_role]').value,
+                    duration: card.querySelector('[name=work_duration]').value
+                }))
+            };
+        }
+        }
+        async function updatePreview() {
+            try {
+                const data = await getFormData();
+                const iframe = document.getElementById('previewFrame');
+                
+                // Show loading state
+                iframe.srcdoc = '<div style="display:flex;justify-content:center;align-items:center;height:100%;"><div>Loading preview...</div></div>';
+                
+                const res = await fetch('/live-preview', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (res.ok) {
+                    const html = await res.text();
+                    iframe.srcdoc = html;
+                } else {
+                    iframe.srcdoc = '<div style="display:flex;justify-content:center;align-items:center;height:100%;color:red;"><div>Preview error</div></div>';
+                }
+            } catch (error) {
+                console.error('Preview error:', error);
+                const iframe = document.getElementById('previewFrame');
+                iframe.srcdoc = '<div style="display:flex;justify-content:center;align-items:center;height:100%;color:red;"><div>Preview error</div></div>';
+            }
+        }
+        // Update preview on input/change with debouncing
+        let previewTimeout;
+        function debouncedUpdatePreview() {
+            clearTimeout(previewTimeout);
+            previewTimeout = setTimeout(updatePreview, 500);
+        }
+        
+        document.addEventListener('input', function(e) {
+            if (e.target.closest('#resumeForm')) {
+                debouncedUpdatePreview();
+            }
+        });
+        
+        document.addEventListener('change', function(e) {
+            if (e.target.closest('#resumeForm')) {
+                debouncedUpdatePreview();
+            }
+        });
+        
+        // Initial preview
+        window.onload = function() {
+            addEducation();
+            addProject();
+            addWork();
+            // Wait a bit for the form to be ready
+            setTimeout(updatePreview, 100);
+        }
+        document.getElementById('resumeForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            // Gather form data
+            const data = {
+                full_name: form.full_name.value,
+                email: form.email.value,
+                phone: form.phone.value,
+                linkedin: form.linkedin.value,
+                github: form.github.value,
+                objective: form.objective.value,
+                skills: form.skills.value,
+                certifications: form.certifications.value,
+                hobbies: form.hobbies.value,
+                education: Array.from(document.querySelectorAll('#education-section .card')).map(card => ({
+                    college: card.querySelector('[name=edu_college]').value,
+                    degree: card.querySelector('[name=edu_degree]').value,
+                    year: card.querySelector('[name=edu_year]').value
+                })),
+                projects: Array.from(document.querySelectorAll('#projects-section .card')).map(card => ({
+                    name: card.querySelector('[name=proj_name]').value,
+                    desc: card.querySelector('[name=proj_desc]').value
+                })),
+                work_experience: Array.from(document.querySelectorAll('#work-section .card')).map(card => ({
+                    company: card.querySelector('[name=work_company]').value,
+                    role: card.querySelector('[name=work_role]').value,
+                    duration: card.querySelector('[name=work_duration]').value
+                }))
+            };
+            // Send to backend
+            const res = await fetch('/generate-resume', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const html = await res.text();
+            document.getElementById('resumeResult').innerHTML = html;
+            window.scrollTo({ top: document.getElementById('resumeResult').offsetTop, behavior: 'smooth' });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ resume.full_name }} - Resume</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+        .resume-section {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .resume-header {
+            border-bottom: 2px solid #0d6efd;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+        }
+        .resume-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0d6efd;
+        }
+        .resume-contact span {
+            display: inline-block;
+            margin-right: 1.5rem;
+            color: #333;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #0d6efd;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .resume-list {
+            margin-bottom: 0.5rem;
+        }
+        @media print {
+            body {
+                background: #fff !important;
+            }
+            .resume-section {
+                box-shadow: none !important;
+                margin-bottom: 0.5rem;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container my-5">
+    <div class="resume-section">
+        <div class="resume-header d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <div>
+                <div class="resume-title">{{ resume.full_name }}</div>
+                <div class="resume-contact mt-2">
+                    <span><i class="bi bi-envelope"></i> {{ resume.email }}</span>
+                    <span><i class="bi bi-telephone"></i> {{ resume.phone }}</span>
+                    {% if resume.linkedin %}<span><i class="bi bi-linkedin"></i> {{ resume.linkedin }}</span>{% endif %}
+                    {% if resume.github %}<span><i class="bi bi-github"></i> {{ resume.github }}</span>{% endif %}
+                </div>
+            </div>
+        </div>
+        {% if resume.objective %}
+        <div class="mb-4">
+            <div class="section-title">Objective</div>
+            <div>{{ resume.objective }}</div>
+        </div>
+        {% endif %}
+        {% if resume.skills %}
+        <div class="mb-4">
+            <div class="section-title">Skills</div>
+            <div>{{ resume.skills }}</div>
+        </div>
+        {% endif %}
+        {% if resume.education %}
+        <div class="mb-4">
+            <div class="section-title">Education</div>
+            <ul class="list-unstyled mb-0">
+                {% for edu in resume.education %}
+                <li class="resume-list">
+                    <strong>{{ edu.degree }}</strong>, {{ edu.college }} <span class="text-muted">({{ edu.year }})</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if resume.projects %}
+        <div class="mb-4">
+            <div class="section-title">Projects</div>
+            <ul class="list-unstyled mb-0">
+                {% for proj in resume.projects %}
+                <li class="resume-list">
+                    <strong>{{ proj.name }}</strong>: {{ proj.desc }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if resume.work_experience %}
+        <div class="mb-4">
+            <div class="section-title">Work Experience</div>
+            <ul class="list-unstyled mb-0">
+                {% for work in resume.work_experience %}
+                <li class="resume-list">
+                    <strong>{{ work.role }}</strong> at {{ work.company }} <span class="text-muted">({{ work.duration }})</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if resume.certifications %}
+        <div class="mb-4">
+            <div class="section-title">Certifications</div>
+            <div>{{ resume.certifications }}</div>
+        </div>
+        {% endif %}
+        {% if resume.hobbies %}
+        <div class="mb-4">
+            <div class="section-title">Hobbies</div>
+            <div>{{ resume.hobbies }}</div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="text-center no-print">
+        <a href="/download" class="btn btn-success mt-3 me-2">Download as PDF</a>
+        <button class="btn btn-primary mt-3 me-2" onclick="window.print()">Print or Save as PDF</button>
+        <a href="/resume-form" class="btn btn-outline-primary mt-3 me-2">Edit Resume</a>
+        <a href="/templates" class="btn btn-outline-secondary mt-3">Choose Template</a>
+    </div>
+</div>
+<!-- Bootstrap Icons CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</body>
+</html> 
